@@ -1,0 +1,32 @@
+{
+  "flexEnabled": true,
+  "jcr:primaryType": "nt:unstructured",
+  "container1": {
+    "jcr:primaryType": "nt:unstructured",
+    "sling:resourceType": "/apps/typerefinery/components/layout/container",
+    "smColSize": 3,
+    "mdColSize": 3,
+    "lgColSize": 3
+  },
+  "container2": {
+    "jcr:primaryType": "nt:unstructured",
+    "sling:resourceType": "/apps/typerefinery/components/layout/container",
+    "smColSize": 3,
+    "mdColSize": 3,
+    "lgColSize": 3
+  },
+  "container3": {
+    "jcr:primaryType": "nt:unstructured",
+    "sling:resourceType": "/apps/typerefinery/components/layout/container",
+    "smColSize": 3,
+    "mdColSize": 3,
+    "lgColSize": 3
+  },
+  "container4": {
+    "jcr:primaryType": "nt:unstructured",
+    "sling:resourceType": "/apps/typerefinery/components/layout/container",
+    "smColSize": 3,
+    "mdColSize": 3,
+    "lgColSize": 3
+  }
+}

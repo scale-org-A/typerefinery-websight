@@ -1,0 +1,152 @@
+{
+  "sling:resourceType": "wcm/dialogs/dialog",
+  "tabs": {
+    "sling:resourceType": "wcm/dialogs/components/tabs",
+    "general": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "General",
+      "title": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "title",
+        "description": "Title of the ticker, this is used to sync into Flow when its enabled.",
+        "label": "Title",
+        "defaultValue": "Demo"
+      }
+    },
+    "eventTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Events",
+      "warning": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/dialog/tabs/event/warning"
+      },
+      "info": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/dialog/tabs/event/info"
+      },
+      "event": {
+        "sling:resourceType": "wcm/dialogs/components/multifield",
+        "ws:disallowedContext": ["edit:panel"],
+        "name": "_events_",
+        "description": "Pick generic event or specify custom event to which component action will be mapped.",
+        "label": "Events",
+        "topic": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/topic"
+        },
+        "type": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/type"
+        },
+        "eventAction": {
+          "sling:resourceType": "typerefinery/components/dialog/eventactions",
+          "name": "action",
+          "label": "Component Action",
+          "description": "Which component action to map to event."
+        },
+        "eventName": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventName"
+        },
+        "eventNameCustom": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventNameCustom"
+        },
+        "eventConfig": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventConfig"
+        }
+      }
+    },
+    "styleTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/style"
+    },
+    "gridTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/grid"
+    },
+    "alignmentTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/alignment"
+    },
+    "ariaTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/aria"
+    },
+    "writeTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Write",
+      "writePayloadType": {
+        "sling:resourceType": "wcm/dialogs/components/select",
+        "name": "writePayloadType",
+        "label": "Payload Type",
+        "form": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "FORM",
+          "value": "application/x-www-form-urlencoded"
+        },
+        "json": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "JSON",
+          "value": "application/json"
+        }
+      },
+      "writeMethod": {
+        "sling:resourceType": "wcm/dialogs/components/select",
+        "name": "writeMethod",
+        "label": "Method",
+        "post": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "POST Request",
+          "value": "POST"
+        },
+        "put": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "PUT Request",
+          "value": "PUT"
+        },
+        "delete": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "DELETE Request",
+          "value": "DELETE"
+        }
+      },
+      "writeUrl": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "writeUrl",
+        "label": "Endpoint URL",
+        "description": "Add the endpoint URL to send the data to, parameters can be specified using {{...}}, parameters will be replaced with the values from querystring."
+      }
+    },
+    "readTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Read",
+      "readMethod": {
+        "sling:resourceType": "wcm/dialogs/components/select",
+        "name": "readMethod",
+        "label": "Method",
+        "form": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "GET Request",
+          "value": "GET"
+        },
+        "json": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "POST Request",
+          "value": "POST"
+        }
+      },
+      "readUrl": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "readUrl",
+        "label": "Endpoint URL",
+        "description": "Add the endpoint URL to send the data to, parameters can be specified using {{...}}, parameters will be replaced with the values from querystring."
+      }
+    },
+    "flowTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/flow/flowcontainer/dialog/tabs/flowTab"
+    }
+  }
+}

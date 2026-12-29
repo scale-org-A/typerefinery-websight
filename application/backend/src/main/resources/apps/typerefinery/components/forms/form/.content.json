@@ -1,0 +1,22 @@
+{
+  "isContainer": true,
+  "group": "Typerefinery - Forms",
+  "isLayout": true,
+  "allowedComponents": [
+    "Typerefinery - Content",
+    "Typerefinery - Details",
+    "Typerefinery - Forms",
+    "Typerefinery - Forms - Stix - Input",
+    "Typerefinery - Forms - Stix - Select",
+    "Typerefinery - Forms - Stix - Composite",
+    "Typerefinery - Graphs",
+    "Typerefinery - Layout",
+    "Typerefinery - List",
+    "Typerefinery - Widgets",
+    "Typerefinery - Widgets - Security",
+    "Typerefinery - Flow"
+  ],
+  "sling:resourceType": "ws:Component",
+  "description": "Container for form fields.",
+  "title": "Form"
+}

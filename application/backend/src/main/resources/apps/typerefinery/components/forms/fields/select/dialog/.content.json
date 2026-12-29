@@ -1,0 +1,153 @@
+{
+  "sling:resourceType": "wcm/dialogs/dialog",
+  "tabs": {
+    "sling:resourceType": "wcm/dialogs/components/tabs",
+    "generalTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "General",
+      "warning": {
+        "sling:resourceType": "typerefinery/components/dialog/label",
+        "ws:disallowedContext": ["edit:dialog"],
+        "appearance": "error",
+        "iconLabel": "Open Dialog",
+        "title": "Some fields are not editable in side-panel.",
+        "message": "Please open this component in dialog to edit these fields.",
+        "secondaryText": "",
+        "placement": "bottom-start"
+      },
+      "fieldName": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/forms/form/common/fieldName"
+      },
+      "placeholder": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/forms/form/common/placeholder"
+      },
+      "selectOptions": {
+        "name": "selectOptions",
+        "label": "Add Options",
+        "description": "If option endpoint is mentioned then options will be read from datasource",
+        "sling:resourceType": "wcm/dialogs/components/multifield",
+        "ws:disallowedContext": ["edit:panel"],
+        "labelText": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "label",
+          "label": "Label"
+        },
+        "value": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "value",
+          "label": "Value"
+        }
+      }
+      
+    },
+    "optionsTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Options",
+      "readOptionsFromDataSource": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "readOptionsFromDataSource",
+        "label": "Read options from data source",
+        "description": "Enter the path to a data source. The data source must be a JSON array of objects with label and value properties."
+      },
+      "keyNameInOptionList": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "keyNameInOptionList",
+        "label": "Key name in option list"
+      },
+      "labelNameInOptionList": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "labelNameInOptionList",
+        "label": "Label name in option list"
+      }
+    },
+    "eventTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Events",
+      "warning": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/dialog/tabs/event/warning"
+      },
+      "info": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/dialog/tabs/event/info"
+      },
+      "event": {
+        "sling:resourceType": "wcm/dialogs/components/multifield",
+        "ws:disallowedContext": ["edit:panel"],
+        "name": "_events_",
+        "description": "Pick generic event or specify custom event to which component action will be mapped.",
+        "label": "Events",
+        "topic": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/topic"
+        },
+        "type": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/type"
+        },
+        "eventAction": {
+          "sling:resourceType": "typerefinery/components/dialog/eventactions",
+          "name": "action",
+          "label": "Component Action",
+          "description": "Which component action to map to event."
+        },
+        "eventName": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventName"
+        },
+        "eventNameCustom": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventNameCustom"
+        },
+        "eventConfig": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventConfig"
+        }
+      }
+    },
+    "advancedTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Advanced",
+      "multipleSelection": {
+        "sling:resourceType": "wcm/dialogs/components/toggle",
+        "name": "multipleSelection",
+        "label": "Multiple Select"
+      },
+      "maxSelection": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "maxSelection",
+        "label": "Max Selections",
+        "ws:display": {
+          "condition": {
+            "sourceName": "multipleSelection",
+            "values": true
+          }
+        }
+      },
+      "defaultSelectedOptions": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "defaultSelectedOptions",
+        "label": "Default Selected Options",
+        "description": "Comma separated list of values to be selected by default"
+      }
+    },
+    "validationTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/validation"
+    },
+    "gridTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/grid"
+    },
+    "styleTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/style"
+    },
+    "ariaTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/aria"
+    }
+  }
+}

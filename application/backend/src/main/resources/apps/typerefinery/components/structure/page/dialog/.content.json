@@ -1,0 +1,65 @@
+{
+    "tabs": {
+        "generalTab": {
+            "icon": {
+                "sling:resourceType": "wcm/dialogs/components/textfield",
+                "label": "icon",
+                "name": "icon",
+                "required": false
+            }
+        },
+        "metadataTab": {
+            "sling:resourceType": "wcm/dialogs/components/tab",
+            "label": "Metadata",
+            "propertyTitle": {
+                "sling:resourceType": "wcm/dialogs/components/textfield",
+                "label": "Property title",
+                "name": "propertyTitle"
+            },
+            "description": {
+                "sling:resourceType": "wcm/dialogs/components/textfield",
+                "label": "Property description",
+                "name": "description"
+            },
+            "ogType": {
+                "sling:resourceType": "wcm/dialogs/components/select",
+                "label": "Property og:type",
+                "name": "ogType",
+                "article": {
+                    "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+                    "label": "article",
+                    "value": "article"
+                },
+                "website": {
+                    "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+                    "label": "website",
+                    "value": "website"
+                }
+            },
+            "ogUrl": {
+                "sling:resourceType": "wcm/dialogs/components/textfield",
+                "label": "Property og:url",
+                "name": "ogUrl"
+            },
+            "ogDescription": {
+                "sling:resourceType": "wcm/dialogs/components/textfield",
+                "label": "Property og:description",
+                "name": "ogDescription"
+            },
+            "ogTitle": {
+                "sling:resourceType": "wcm/dialogs/components/textfield",
+                "label": "Property og:title",
+                "name": "ogTitle"
+            }
+        },
+        "advanced": {
+            "sling:resourceType": "wcm/dialogs/components/tab",
+            "label": "Advanced",
+            "hideInNav": {
+                "sling:resourceType": "wcm/dialogs/components/checkbox",
+                "name": "hideInNav",
+                "label": "Hide page from navigation components"
+            }
+        }
+    }
+}

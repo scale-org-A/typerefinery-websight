@@ -1,0 +1,110 @@
+{
+  "sling:resourceType": "wcm/dialogs/dialog",
+  "tabs": {
+    "sling:resourceType": "wcm/dialogs/components/tabs",
+    "flowTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Flow",
+      "metadata": {
+        "sling:resourceType": "wcm/dialogs/components/container",
+        "flowName": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "flowapi_name",
+          "label": "Flow Name",
+          "description": "Optional display name for Flow Designer cards. Defaults to the generated title when blank."
+        },
+        "flowGroup": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "flowapi_group",
+          "label": "Group",
+          "description": "Optional grouping key to organise flows inside Flow Designer."
+        },
+        "flowReference": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "flowapi_reference",
+          "label": "Reference",
+          "description": "Optional reference identifier stored with the flow metadata."
+        },
+        "flowIcon": {
+          "sling:resourceType": "typerefinery/components/dialog/select",
+          "name": "flowapi_icon",
+          "label": "Icon",
+          "description": "Optional icon class (for example Font Awesome) shown in Flow Designer.",
+          "isIcon": true,
+          "datasource": {
+            "sling:resourceType": "typerefinery/components/dialog/datasources/keyvalue",
+            "path": "/apps/typerefinery/components/dialog/fields/icons"
+          }
+        },
+        "flowColor": {
+          "sling:resourceType": "typerefinery/components/dialog/select",
+          "name": "flowapi_color",
+          "label": "Color",
+          "description": "Optional colour value (e.g. #RRGGBB) applied to Flow Designer cards.",
+          "isColour": true,
+          "datasource": {
+            "sling:resourceType": "typerefinery/components/dialog/datasources/keyvalue",
+            "path": "/apps/typerefinery/components/dialog/fields/color"
+          }
+        },
+        "flowVersion": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "flowapi_version",
+          "label": "Version",
+          "description": "Optional version string stored with the flow."
+        },
+        "flowAuthor": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "flowapi_author",
+          "label": "Author",
+          "description": "Optional author override. Defaults to the service configuration value."
+        },
+        "flowReadme": {
+          "sling:resourceType": "wcm/dialogs/components/textarea",
+          "name": "flowapi_readme",
+          "label": "Additional Information",
+          "description": "Optional markdown content stored as the flow readme.",
+          "rows": 6
+        }
+      },
+      "enable": {
+        "sling:resourceType": "wcm/dialogs/components/checkbox",
+        "name": "flowapi_enable",
+        "label": "Enable Flow API"
+      },
+      "flowUrls": {
+        "sling:resourceType": "wcm/dialogs/components/container",
+        "ws:display": {
+            "condition": {
+                "sourceName": "flowapi_enable",
+                "values": true
+            }
+        },
+        "editurl": {
+            "sling:resourceType": "typerefinery/components/dialog/flow/openurl",
+            "name": "flowapi_editurl",
+            "propertyName": "flowapi_editurl",
+            "label": "Flow Designer",
+            "title": "Edit this flow in Flow Designer",
+            "description": "This is the URL to edit the flow in Flow Designer."
+        },
+        "httproute": {
+            "sling:resourceType": "typerefinery/components/dialog/flow/openurl",
+            "name": "flowapi_httproute",
+            "propertyName": "flowapi_httproute",
+            "label": "HTTP Route",
+            "title": "Open HTTP Route",
+            "description": "This is the HTTP route for REST API for this flow, where applicable, not used in all flow enabled components."
+        },
+        "websocketurl": {
+            "sling:resourceType": "typerefinery/components/dialog/flow/openurl",
+            "name": "flowapi_websocketurl",
+            "propertyName": "flowapi_websocketurl",
+            "label": "WebSocket URL",
+            "title": "Open WebSocket URL",
+            "description": "This is the WebSocket URL for this flow, where applicable, not used in all flow enabled components."
+        }
+      }
+    }
+  }
+}

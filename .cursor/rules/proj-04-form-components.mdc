@@ -1,0 +1,804 @@
+---
+alwaysApply: true
+---
+
+# Project: Form Component Development Standards
+
+## Form Component Overview
+
+Form components in Typerefinery follow a standardized architecture pattern that ensures consistency, maintainability, and integration with the form system, Flow API, and client-side data collection.
+
+**Base Component**: `typerefinery/components/forms/field`  
+**Location**: `/apps/typerefinery/components/forms/fields/`  
+**Reference**: See `docs/forms/developer-guide.md` for comprehensive development guide
+
+## Core Architecture Principles
+
+### 1. Inheritance via Resource Super Type
+
+**MANDATORY**: All form field components MUST extend `typerefinery/components/forms/field` via `sling:resourceSuperType`.
+
+```json
+{
+  "isContainer": false,
+  "group": "Typerefinery - Forms",
+  "sling:resourceType": "ws:Component",
+  "sling:resourceSuperType": "typerefinery/components/forms/field",
+  "description": "Component description",
+  "title": "Component Title"
+}
+```
+
+**Rules:**
+- **REQUIRED**: `sling:resourceSuperType` must be `"typerefinery/components/forms/field"`
+- **REQUIRED**: `group` must be `"Typerefinery - Forms"` to appear in form component palette
+- **REQUIRED**: `isContainer` should be `false` unless component needs to contain children
+- Component definitions go in `/apps/typerefinery/components/forms/fields/{component}/.content.json`
+
+### 2. Sling Model Pattern
+
+**MANDATORY**: All form field components MUST have a Sling Model that extends `BaseFormComponent`.
+
+```java
+@Model(adaptables = {
+    Resource.class,
+    SlingHttpServletRequest.class
+}, defaultInjectionStrategy = OPTIONAL)
+@Exporter(name = "jackson", extensions = "json", options = {
+    @ExporterOption(name = "SerializationFeature.WRITE_DATES_AS_TIMESTAMPS", value = "true")
+})
+public class YourComponent extends BaseFormComponent {
+    
+    protected static final String DEFAULT_MODULE = "yourcomponent";
+    protected static final String DEFAULT_LABEL = "Your Label";
+    protected static final String DEFAULT_PLACEHOLDER = "Your placeholder";
+    
+    @Inject
+    @Getter
+    @Default(values = "defaultValue")
+    public String yourProperty;
+    
+    @Override
+    @PostConstruct
+    protected void init() {
+        this.module = DEFAULT_MODULE;
+        super.init();
+        
+        if (StringUtils.isBlank(label)) {
+            this.label = DEFAULT_LABEL;
+        }
+        
+        if (StringUtils.isBlank(placeholder)) {
+            this.placeholder = DEFAULT_PLACEHOLDER;
+        }
+        
+        style.addClasses("form-control");
+    }
+}
+```
+
+**Rules:**
+- **REQUIRED**: Extend `ai.typerefinery.websight.models.components.forms.BaseFormComponent`
+- **REQUIRED**: Use `@Model` with `Resource.class` and `SlingHttpServletRequest.class` as adaptables
+- **REQUIRED**: Use `@Exporter` with `"jackson"` name and `"json"` extension
+- **REQUIRED**: Override `init()` method, call `super.init()` first
+- **REQUIRED**: Set `this.module` to component-specific module name
+- **REQUIRED**: Use `@Inject`, `@Getter` (Lombok), and `@Default` for properties
+- **REQUIRED**: Compute all conditional attributes and defaults in `init()` method
+- **REQUIRED**: Use `{AttributeName}Attr` pattern for computed HTML attribute values
+- Package: `ai.typerefinery.websight.models.components.forms`
+
+**MANDATORY: Move All Logic to Model**
+
+**CRITICAL RULE**: All business logic, defaults, conditionals, and attribute computations MUST be in the Sling Model's `@PostConstruct init()` method. Templates MUST only reference computed model properties.
+
+**What Goes in Model:**
+- ✅ All conditional logic (type checks, mode checks, state checks)
+- ✅ All default values (fallbacks, empty string handling)
+- ✅ All attribute value computations (type mapping, value formatting)
+- ✅ All CSS class computations (conditional classes based on type/state)
+- ✅ All boolean flag computations (should show, should hide, should mask)
+
+**What Goes in Template:**
+- ✅ Only direct property references: `${model.propertyName}`
+- ✅ Only `data-sly-attribute` with computed properties: `data-sly-attribute.{attr}="${model.{attr}Attr}"`
+- ✅ Simple attribute bindings: `id="${model.id}"`, `name="${model.name}"`
+
+**Example: Computed Properties Pattern**
+
+```java
+// In Sling Model:
+@Getter
+private String typeAttr;        // Computed: HTML type attribute
+@Getter
+private String valueAttr;       // Computed: HTML value attribute with defaults
+@Getter
+private String placeholderAttr; // Computed: null if not applicable
+@Getter
+private Boolean requiredAttr;   // Computed: null if not applicable
+@Getter
+private Integer minAttr;        // Computed: null if not range type
+@Getter
+private String inputmaskAttr;   // Computed: null if masking not needed
+
+@PostConstruct
+protected void init() {
+    super.init();
+    
+    // Compute all conditional attributes here
+    this.typeAttr = computeTypeAttr();
+    this.valueAttr = computeValueAttr();
+    this.placeholderAttr = computePlaceholderAttr();
+    this.requiredAttr = computeRequiredAttr();
+    // ... etc
+}
+```
+
+### 3. Template Structure
+
+**MANDATORY**: Form field components MUST follow the standard template structure.
+
+#### Main Template (`{component}.html`)
+
+```html
+<!--/* Copyright header */-->
+<sly data-sly-use.model="ai.typerefinery.websight.models.components.forms.YourComponent">
+  <div class="${model.componentClassNames}"> 
+    <sly data-sly-use.template="./variant.html" data-sly-call="${template.variant @ model=model}">
+    </sly>
+  </div>
+</sly>
+```
+
+**Rules:**
+- **REQUIRED**: Adapt the component-specific Sling Model
+- **REQUIRED**: Use `model.componentClassNames` for CSS classes
+- **REQUIRED**: Include `variant.html` template via `data-sly-call`
+- The base `field/variant.html` handles label wrapper - your variant provides the input element
+
+#### Variant Template (`variant.html`)
+
+**CRITICAL: VERY LEAN HTML SIGNATURE**
+
+**MANDATORY RULE**: HTML templates MUST have the absolute minimum HTML signature possible. All logic, defaults, and conditional attributes MUST be computed in the Sling Model.
+
+```html
+<template data-sly-template.variant="${ @ model }">
+  <input 
+    component="${model.componentName}"
+    isInput="true"
+    id="${model.id}" 
+    type="${model.typeAttr}"
+    name="${model.name}"
+    value="${model.valueAttr}"
+    data-fieldId="${model.parentFieldId}" 
+    data-model="${model.jsonString}"
+    class="${model.variantClassNames}"
+    data-sly-attribute.placeholder="${model.placeholderAttr}"
+    data-sly-attribute.required="${model.requiredAttr}"
+    data-sly-attribute.min="${model.minAttr}"
+    data-sly-attribute.max="${model.maxAttr}"
+    data-sly-attribute.step="${model.stepAttr}"
+    data-sly-attribute.data-inputmask="${model.inputmaskAttr}"
+    data-sly-attribute.disabled="${model.disabledAttr}"
+  />
+</template>
+```
+
+**MANDATORY Rules for Lean HTML Signatures:**
+
+1. **NO CONDITIONALS IN TEMPLATES**: 
+   - ❌ **FORBIDDEN**: `${model.inputType == 'rating' ? null : model.placeholder}`
+   - ✅ **REQUIRED**: Compute `placeholderAttr` in model, use `model.placeholderAttr` directly
+
+2. **NO DEFAULTS IN TEMPLATES**:
+   - ❌ **FORBIDDEN**: `${model.value || '#000000'}`
+   - ✅ **REQUIRED**: Compute `valueAttr` in model's `init()` method with defaults
+
+3. **NO LOGIC IN TEMPLATES**:
+   - ❌ **FORBIDDEN**: `${model.inputType != 'rating' && model.validationRequired}`
+   - ✅ **REQUIRED**: Compute `requiredAttr` in model, use `model.requiredAttr` directly
+
+4. **USE COMPUTED PROPERTIES**:
+   - **REQUIRED**: Create computed properties in model with `{AttributeName}Attr` suffix pattern
+   - **REQUIRED**: All conditional logic, defaults, and type mappings in `@PostConstruct init()` method
+   - **REQUIRED**: Properties return `null` if attribute should not be rendered (use `data-sly-attribute`)
+
+5. **USE DATA-MODEL FOR CLIENT-SIDE**:
+   - **REQUIRED**: Always include `data-model="${model.jsonString}"` attribute
+   - **REQUIRED**: Client-side JavaScript MUST read configuration from `data-model`, NOT from DOM queries
+   - **FORBIDDEN**: Querying DOM for `data-*` attributes or element classes for configuration
+   - **REQUIRED**: Parse `componentConfig` from `data-model` attribute using `componentNs.getComponentConfig()`
+
+**Computed Property Pattern:**
+
+For each HTML attribute that needs conditional logic or defaults, create a computed property in the model:
+
+```java
+/**
+ * Computed: HTML {attribute} attribute value.
+ * {Description of when it's null vs when it has a value}
+ */
+@Getter
+private {Type} {attribute}Attr;
+
+// In init() method:
+if (condition) {
+    this.{attribute}Attr = computedValue;
+} else {
+    this.{attribute}Attr = null; // Won't render attribute
+}
+```
+
+**Template Usage:**
+
+```html
+<!-- Use data-sly-attribute to conditionally render attributes -->
+data-sly-attribute.{attribute}="${model.{attribute}Attr}"
+```
+
+**Rules:**
+- **REQUIRED**: Use `data-sly-template.variant` pattern
+- **REQUIRED**: Include `component`, `id`, `name`, `data-fieldId`, `data-model` attributes
+- **REQUIRED**: Use computed model properties (`{name}Attr`) for all conditional attributes
+- **REQUIRED**: Include `data-model` with `model.jsonString` for client-side data access
+- **REQUIRED**: All defaults and conditionals computed in model, not template
+- **FORBIDDEN**: Ternary operators, `||` defaults, or conditionals in template expressions
+- The base field component's variant handles label wrapper automatically
+
+### 4. Dialog Configuration
+
+**MANDATORY**: Dialog configurations MUST use shared fragments from `forms/form/common/`.
+
+```json
+{
+  "sling:resourceType": "wcm/dialogs/dialog",
+  "tabs": {
+    "sling:resourceType": "wcm/dialogs/components/tabs",
+    "generalTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "General",
+      "fieldName": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/forms/form/common/fieldName"
+      },
+      "placeholder": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/forms/form/common/placeholder"
+      },
+      "fieldValue": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/forms/form/common/fieldValue"
+      }
+    },
+    "eventTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Events",
+      "event": {
+        "sling:resourceType": "wcm/dialogs/components/multifield",
+        "name": "_events_",
+        "label": "Events",
+        "topic": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/topic"
+        },
+        "type": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/type"
+        },
+        "eventAction": {
+          "sling:resourceType": "typerefinery/components/dialog/eventactions",
+          "name": "action",
+          "label": "Component Action"
+        }
+      }
+    },
+    "validationTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/validation"
+    },
+    "gridTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/grid"
+    },
+    "styleTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/style"
+    },
+    "ariaTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/aria"
+    }
+  }
+}
+```
+
+**Rules:**
+- **REQUIRED**: Use shared fragments from `/apps/typerefinery/components/forms/form/common/`
+- **REQUIRED**: Include standard tabs: General, Events, Validation, Grid, Style, Aria
+- **REQUIRED**: Include common fields: `fieldName`, `placeholder`, `fieldValue` (and others as needed)
+- **REQUIRED**: Use includes for shared dialog components to ensure consistency
+- Add component-specific fields in `generalTab` as needed
+
+### 5. Client Libraries (Optional)
+
+**OPTIONAL**: Client libraries are only needed if component requires JavaScript or CSS.
+
+#### Structure
+
+```
+/clientlibs/
+├── .content.json
+├── behaviour.js
+├── functions.js
+└── style.css
+```
+
+#### `.content.json`
+
+```json
+{
+  "sling:resourceType": "io/typerefinery/websight/clientlibs",
+  "categories": ["ai.typerefinery.websight.components"],
+  "css": [
+    "/apps/typerefinery/components/forms/fields/{component}/clientlibs/style.css"
+  ],
+  "js": [
+    "/apps/typerefinery/components/forms/fields/{component}/clientlibs/behaviour.js",
+    "/apps/typerefinery/components/forms/fields/{component}/clientlibs/functions.js"
+  ]
+}
+```
+
+**Rules:**
+- **OPTIONAL**: Only include if component needs JavaScript or CSS
+- **REQUIRED**: Use category `"ai.typerefinery.websight.components"` for auto-discovery
+- **REQUIRED**: Use absolute paths starting with `/apps/`
+- **REQUIRED**: `behaviour.js` should call `watchDOMForComponent` for DOM initialization
+- **REQUIRED**: All CSS selectors must be namespaced (see "CSS Namespacing" section)
+- Component clientlibs are automatically included when page includes component category
+
+## Component Structure
+
+### Required Files
+
+```
+/apps/typerefinery/components/forms/fields/{component}/
+├── .content.json              # Component definition (REQUIRED)
+├── {component}.html           # Main template (REQUIRED)
+├── variant.html               # Field variant template (REQUIRED)
+└── dialog/
+    └── .content.json          # Dialog configuration (REQUIRED)
+```
+
+### Optional Files
+
+```
+/apps/typerefinery/components/forms/fields/{component}/
+├── clientlibs/                # Optional: JavaScript/CSS
+│   ├── .content.json
+│   ├── behaviour.js
+│   ├── functions.js
+│   └── style.css
+├── eventactions/              # Optional: Event action definitions
+│   └── .content.json
+└── README.md                  # REQUIRED: Component documentation
+```
+
+**MANDATORY**: All form components MUST have a `README.md` file.
+
+### Java Sling Model
+
+```
+/application/backend/src/main/java/ai/typerefinery/websight/models/components/forms/
+└── {YourComponent}.java       # Sling Model class (REQUIRED)
+```
+
+## Integration Points
+
+### 1. Form Data Collection
+
+**AUTOMATIC**: All form field components are automatically collected by the form's `getFormData()` function.
+
+**Rules:**
+- Component must have `name` attribute on input element
+- Component must include `data-model` attribute with `model.jsonString`
+- Field values are collected based on `name` attribute
+- Array values (checkboxes, multi-select) are handled automatically
+
+### 2. Flow API Integration
+
+**AUTOMATIC**: Field components are automatically included in Flow payloads when form has Flow enabled.
+
+**Rules:**
+- No special configuration needed for basic fields
+- Flow metadata (enablement, templates) is configured on parent form
+- Field values are included in Flow payload automatically
+- Composite fields can output as objects or arrays based on variant
+
+### 3. Event System
+
+**OPTIONAL**: Components can emit and listen to events via `Typerefinery.Page.Events`.
+
+**Rules:**
+- Use `eventactions/.content.json` to define component-specific actions
+- Wire events in dialog's `eventTab`
+- Events are handled by form client library (`functions.js`)
+- Standard events: `FORM_SUCCESS`, `FORM_ERROR`, `FORM_SUBMIT`, `FORM_CANCEL`, `FORM_LOAD`
+
+## BaseFormComponent Properties
+
+All form components inherit these properties from `BaseFormComponent`:
+
+- `id` - Unique field ID
+- `name` - Field name (used in form submission)
+- `label` - Field label
+- `value` - Field value
+- `placeholder` - Placeholder text
+- `disabled` - Disabled state
+- `required` - Required validation
+- `module` - Client module name
+- `componentClassNames` - CSS classes for component wrapper
+- `variantClassNames` - CSS classes for field element
+- `jsonString` - JSON representation of model (for `data-model` attribute)
+
+## Example Reference Components
+
+**Simple Component**: `/apps/typerefinery/components/forms/fields/input/`
+- Basic text input with multiple HTML5 types
+- Minimal clientlibs
+- Standard dialog pattern
+
+**Complex Component**: `/apps/typerefinery/components/forms/fields/button/`
+- Multiple variants (submit, navigate, action, hamburger)
+- Complex clientlibs (behaviour.js, functions.js, style.css)
+- Event action definitions
+- Variant template selection
+
+**Container Component**: `/apps/typerefinery/components/forms/fields/composite/`
+- `isContainer: true`
+- Multiple variants (field, list)
+- Parsys integration for child components
+- JSON output compilation
+
+## Best Practices
+
+### 1. Lean HTML Signatures (MANDATORY)
+
+**CRITICAL RULE**: HTML templates MUST have the absolute minimum signature possible.
+
+**Rules:**
+- **FORBIDDEN**: Conditionals, ternary operators, or `||` defaults in template expressions
+- **REQUIRED**: All logic, defaults, and conditionals computed in Sling Model
+- **REQUIRED**: Use computed `{AttributeName}Attr` properties for conditional attributes
+- **REQUIRED**: Use `data-sly-attribute` with computed properties that return `null` when not applicable
+- **REQUIRED**: Client-side JavaScript reads from `data-model`, NOT DOM queries
+- **REQUIRED**: Pass `componentConfig` (from `data-model`) to all initialization functions
+
+**Example Pattern:**
+```java
+// Model: Compute all logic
+@Getter private String typeAttr;
+@Getter private String valueAttr;
+
+@PostConstruct
+protected void init() {
+    this.typeAttr = computeTypeAttr();  // All logic here
+    this.valueAttr = computeValueAttr(); // All defaults here
+}
+```
+
+```html
+<!-- Template: Only property references -->
+<input 
+  type="${model.typeAttr}"
+  value="${model.valueAttr}"
+  data-model="${model.jsonString}"
+/>
+```
+
+### 2. Reuse Shared Fragments
+
+**REQUIRED**: Always use shared dialog fragments from `forms/form/common/` for consistency.
+
+### 2. Follow Naming Conventions
+
+- Component directory: lowercase, descriptive (e.g., `input`, `textarea`, `fileupload`)
+- Sling Model class: PascalCase, matches component name (e.g., `Input`, `Textarea`, `FileUpload`)
+- Module name: lowercase, matches component directory
+
+### 4. CSS Classes
+
+- Use Bootstrap classes where possible (`form-control`, `form-group`, etc.)
+- Add component-specific classes via `style.addClasses()` in Sling Model
+- Use `componentClassNames` for wrapper, `variantClassNames` for input element
+- **REQUIRED**: Compute conditional classes in `init()` method, not template
+
+### 4.1. CSS Namespacing (MANDATORY)
+
+**CRITICAL**: All CSS selectors in component `style.css` files MUST be properly namespaced to prevent global conflicts.
+
+**Rules:**
+- **REQUIRED**: Scope all selectors to the component using `[component="{componentName}"]` attribute selector
+- **REQUIRED**: Use component-prefixed class names (e.g., `.input-rating-items`, not `.rating-items`)
+- **REQUIRED**: Namespace both custom classes and element selectors
+- **FORBIDDEN**: Global selectors without component scope (e.g., `input[type="color"]` should be `[component="input"] input[type="color"]`)
+
+**Pattern:**
+```css
+/* ✅ CORRECT: Namespaced */
+[component="input"] input[type="color"].form-control-color {
+  /* styles */
+}
+
+[component="input"] .input-rating-items {
+  /* styles */
+}
+
+/* ❌ WRONG: Global selector */
+input[type="color"].form-control-color {
+  /* styles - can conflict with other components */
+}
+
+.rating-items {
+  /* styles - global class name can conflict */
+}
+```
+
+**Component Name:**
+- Use the component name from `model.componentName` (e.g., `"input"`, `"button"`, `"select"`)
+- This matches the `component` attribute in the HTML template
+
+### 5. Default Values
+
+- Always provide sensible defaults for required fields
+- Use `@Default` annotation with appropriate default values for injected properties
+- **MANDATORY**: Set all computed defaults in `init()` method (for `{attr}Attr` properties)
+- **FORBIDDEN**: Defaults in template expressions (e.g., `${model.value || 'default'}`)
+
+### 6. Use Data-Model for Client-Side Configuration
+
+**MANDATORY**: Client-side JavaScript MUST read configuration from `data-model` attribute.
+
+**Rules:**
+- **REQUIRED**: Template includes `data-model="${model.jsonString}"` attribute
+- **REQUIRED**: JavaScript uses `componentNs.getComponentConfig($component)` to parse
+- **REQUIRED**: Pass `componentConfig` object to all initialization functions
+- **FORBIDDEN**: DOM queries for configuration (e.g., `$component.find('input').attr('type')`)
+- **FORBIDDEN**: Reading configuration from data attributes or element classes
+
+**Example:**
+```javascript
+// ✅ REQUIRED: Read from data-model
+const componentConfig = componentNs.getComponentConfig($component);
+ns.initRating($component, componentConfig);
+
+// ❌ FORBIDDEN: DOM queries
+const type = $component.find('input').attr('type');
+```
+
+### 7. Documentation
+
+**MANDATORY**: All form components MUST have a `README.md` file with:
+
+1. **Component Overview** - Brief description of component purpose
+2. **Information Section** - Component metadata including:
+   - Component group, resourceType, title, description
+   - **Showcase path** - Link to showcase page
+   - Local code path
+   - Source repository link
+   - Readme link
+3. **Authoring Section** - Dialog tabs and fields documentation
+4. **Variants Section** - Component variants (if applicable)
+
+**Showcase Path Format:**
+```markdown
+- **Showcase**: [/typerefinery/components/forms/{component}](https://cms.typerefinery.localhost:8101/apps/websight/index.html/content/typerefinery-showcase/pages/components/forms/{component}::editor)
+```
+
+**Example README Structure:**
+```markdown
+# Component
+
+{Component Name} component
+
+# Overview
+
+Component description and purpose
+
+## Information
+
+- **group**: Typerefinery - Forms
+- **sling:resourceType**: ws:Component
+- **description**: Component description
+- **title**: Component Title
+- **sling:resourceSuperType**: typerefinery/components/forms/field
+- **Vendor**: Typerefinery
+- **Version**: 1.0
+- **Compatibility**: CMS
+- **Status**: Ready
+- **Showcase**: [/typerefinery/components/forms/{component}](https://cms.typerefinery.localhost:8101/apps/websight/index.html/content/typerefinery-showcase/pages/components/forms/{component}::editor)
+- **Local Code**: [/apps/typerefinery/components/forms/fields/{component}]
+- **Source**: [github/typerefinery-websight](https://github.com/typerefinery-ai/typerefinery-websight/tree/main/application/backend/src/main/resources/apps/typerefinery/components/forms/fields/{component})
+- **Readme**: [/typerefinery/components/forms/{component}/readme](https://github.com/typerefinery-ai/typerefinery-websight/blob/main/application/backend/src/main/resources/apps/typerefinery/components/forms/fields/{component}/README.md)
+
+# Authoring
+
+Document dialog tabs and fields available for authors
+
+## Dialog Tabs
+
+Table of available dialog fields
+
+# Variants
+
+Document component variants (if applicable)
+```
+
+## Common Patterns
+
+### Pattern 1: Simple Input Field
+
+Extend base field, add type-specific properties, minimal customization.
+
+**Example**: Input, Textarea, Radio
+
+### Pattern 2: Complex Input Field
+
+Extend base field, add clientlibs, event actions, variants.
+
+**Example**: Button, FileUpload
+
+### Pattern 3: Container Field
+
+Extend base field, set `isContainer: true`, handle child components.
+
+**Example**: Composite
+
+## Showcase Examples
+
+**MANDATORY**: When creating a new form component, you MUST also create showcase examples.
+
+**CRITICAL RULE: MANDATORY Showcase Updates for Component Changes**
+
+**MANDATORY**: Whenever ANY change is made to a component (new features, new properties, new variants, bug fixes, refactoring, CSS changes, JavaScript changes, etc.), the showcase page MUST be updated to demonstrate and validate those changes.
+
+**Update Triggers (ALL MANDATORY):**
+- ✅ **New features** added to component
+- ✅ **New properties** added to dialog
+- ✅ **New variants** created
+- ✅ **Behavioral changes** (how component works)
+- ✅ **CSS/styling changes** (visual appearance, namespacing)
+- ✅ **JavaScript changes** (client-side behavior)
+- ✅ **Bug fixes** that affect functionality or appearance
+- ✅ **Refactoring** that changes component structure
+- ✅ **New input types** or field types
+- ✅ **Configuration changes** (new dialog fields, options)
+- ✅ **Documentation updates** in README
+
+**Showcase Update Requirements:**
+1. **MANDATORY**: Add examples demonstrating the new/changed feature
+2. **MANDATORY**: Test all showcase examples after changes
+3. **MANDATORY**: Update README if component documentation changed
+4. **MANDATORY**: Use container components to group related examples
+5. **MANDATORY**: Include edge cases and different configurations
+6. **MANDATORY**: Verify all existing examples still work correctly
+
+**Examples:**
+- Added new `rating` input type → Must add rating examples to showcase
+- Added `rangeMin`, `rangeMax`, `rangeStep` properties → Must add range examples with different configurations
+- Changed CSS namespacing → Must verify all showcase examples still work correctly
+- Added custom icon classes for rating → Must add example showing custom icons
+- Fixed bug in component behavior → Must verify fix works in showcase
+- Refactored template → Must test all showcase examples still render correctly
+
+**NO EXCEPTIONS**: Every component change MUST include showcase updates. This ensures:
+- Features are properly demonstrated
+- Changes are validated and tested
+- Documentation stays current
+- Users can see all available features
+- Regression testing is performed
+
+### Showcase Location
+
+```
+tests/content/src/main/content/jcr_root/content/typerefinery-showcase/pages/components/forms/{component}/
+└── .content.xml
+```
+
+### Showcase Requirements
+
+**REQUIRED**: Showcase pages MUST include:
+
+1. **Basic Usage Example** - Simple, default component usage
+2. **Variants** - If component has variants, show each variant
+3. **Configuration Options** - Show different configuration options
+4. **Integration Examples** - Show component working within forms
+5. **Edge Cases** - Show validation, error states (if applicable)
+
+### Updating Main Forms Showcase
+
+**MANDATORY**: Update the main forms showcase page:
+- `tests/content/src/main/content/jcr_root/content/typerefinery-showcase/pages/components/forms/.content.xml`
+- Add your component examples to demonstrate usage
+- Include variants and different configurations
+
+### Showcase Best Practices
+
+- **MANDATORY**: Use container components to group related examples
+- Use `typerefinery/components/layout/container` with `variant="sectionwithtitle"` to create titled sections
+- Group examples by feature/capability (e.g., "Basic Input Types", "Input with Validation", "Disabled States")
+- Use clear, descriptive container titles that describe the grouped examples
+- Each container should contain related examples demonstrating a specific feature or capability
+- Use `flexEnabled="true"` on containers for responsive layout
+- Include complete form examples, not just isolated components
+- Show Flow integration when applicable
+- Test all showcase examples before committing
+- **CRITICAL: Each form field MUST have a unique `name` attribute** - Use `name="..."` (NOT `fieldName="..."`) in showcase XML
+- **REQUIRED**: All showcase field examples must include `name="unique_field_name"` to ensure proper form submission
+- **REQUIRED**: Use descriptive, unique names (e.g., `name="input_email"`, `name="rating_1_star"`, `name="input_color_basic"`)
+
+**Container Pattern Example:**
+```xml
+<container_1
+    jcr:primaryType="nt:unstructured"
+    sling:resourceType="typerefinery/components/layout/container"
+    flexEnabled="true"
+    id="container_1_BASIC_TYPES"
+    title="Basic Input Types"
+    variant="sectionwithtitle">
+    <input_1
+        jcr:primaryType="nt:unstructured"
+        sling:resourceType="typerefinery/components/forms/input">
+        <label
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="typerefinery/components/forms/fields/label"
+            label="Enter Email Address"/>
+        <field
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="typerefinery/components/forms/fields/input"
+            name="input_email"
+            inputType="email"
+            placeholder="Eg. test@example.com"/>
+    </input_1>
+</container_1>
+```
+
+**CRITICAL**: Notice the `name="input_email"` attribute - **ALWAYS use `name` (NOT `fieldName`)** and ensure each field has a unique name.
+
+## Validation Checklist
+
+Before submitting a new form component:
+
+- [ ] Component extends `typerefinery/components/forms/field` via `sling:resourceSuperType`
+- [ ] Sling Model extends `BaseFormComponent`
+- [ ] Template uses standard pattern (`{component}.html` + `variant.html`)
+- [ ] **HTML signature is VERY LEAN** - no conditionals, defaults, or logic in template
+- [ ] **All logic computed in model** - conditionals, defaults, type mappings in `init()` method
+- [ ] **Computed properties use `{AttributeName}Attr` pattern** - e.g., `typeAttr`, `valueAttr`
+- [ ] **Template uses only property references** - `${model.property}` or `${model.{attr}Attr}`
+- [ ] **Conditional attributes use `data-sly-attribute`** - with computed properties that return `null` when not applicable
+- [ ] **Client-side reads from `data-model`** - uses `componentNs.getComponentConfig()`, not DOM queries
+- [ ] Dialog uses shared fragments from `forms/form/common/`
+- [ ] Component appears in "Typerefinery - Forms" group
+- [ ] Component works with form's `getFormData()` function
+- [ ] Component integrates with Flow API (when form has Flow enabled)
+- [ ] Component follows naming conventions
+- [ ] Component includes appropriate default values (in model, not template)
+- [ ] **README.md created** with component documentation
+- [ ] **README.md includes showcase path** to component showcase page
+- [ ] **README.md includes component details** (overview, authoring, variants)
+- [ ] **Showcase page created** at `tests/content/.../forms/{component}/.content.xml`
+- [ ] **Showcase page uses container components** to group examples by feature/capability
+- [ ] **Main showcase page updated** with component examples
+- [ ] **MANDATORY: Showcase updated for ANY component changes** (features, properties, variants, bug fixes, CSS, JS, refactoring)
+- [ ] **All showcase examples tested and working** after changes
+- [ ] **CRITICAL: Each showcase field has unique `name` attribute** - Use `name="..."` (NOT `fieldName="..."`)
+- [ ] **All field names are unique** - No duplicate `name` values across showcase examples
+
+## Related Documentation
+
+- **Base Field Component**: `docs/forms/field.md`
+- **Developer Guide**: `docs/forms/developer-guide.md`
+- **Form Container**: `application/backend/src/main/resources/apps/typerefinery/components/forms/form/README.md`
+- **HTL Standards**: `.cursor/rules/proj-01-htl-overview.mdc`

@@ -1,0 +1,33 @@
+{ 
+  "sling:resourceType": "nt:unstructured",
+  "eventproxy": {
+    "sling:resourceType": "nt:unstructured",
+    "key": "EVENT_PROXY",
+    "value": "Event Proxy"
+  },
+  "datarequest": {
+    "sling:resourceType": "nt:unstructured",
+    "key": "DATA_REQUEST",
+    "value": "Data Request"
+  },
+  "datapayload": {
+    "sling:resourceType": "nt:unstructured",
+    "key": "DATA_PAYLOAD",
+    "value": "Data Payload"
+  },
+  "datasource": {
+    "sling:resourceType": "nt:unstructured",
+    "key": "DATA_SOURCE",
+    "value": "Data Source"
+  },
+  "datarefresh": {
+    "sling:resourceType": "nt:unstructured",
+    "key": "DATA_REFRESH",
+    "value": "Data Refresh"
+  },
+  "open_form_modal": {
+    "sling:resourceType": "nt:unstructured",
+    "key": "OPEN_FORM_MODAL",
+    "value": "Open Form"
+  }
+}

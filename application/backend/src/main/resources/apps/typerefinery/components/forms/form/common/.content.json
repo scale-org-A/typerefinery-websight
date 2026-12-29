@@ -1,0 +1,38 @@
+{
+  "sling:resourceType": "wcm/dialogs/components/tab",
+  "label": "General",
+  "fieldLabel": {
+    "sling:resourceType": "wcm/dialogs/components/textfield",
+    "name": "label",
+    "label": "Label"
+  },
+  "fieldTitle": {
+    "sling:resourceType": "wcm/dialogs/components/textfield",
+    "name": "title",
+    "label": "Title"
+  },
+  "fieldName": {
+    "sling:resourceType": "wcm/dialogs/components/textfield",
+    "name": "name",
+    "label": "Name",
+    "description": "Make sure every component have unique name."
+  },
+  "fieldValue": {
+    "sling:resourceType": "wcm/dialogs/components/textfield",
+    "name": "value",
+    "label": "Value",
+    "description": "Value for the field."
+  },
+  "defaultValue": {
+    "sling:resourceType": "wcm/dialogs/components/textfield",
+    "name": "defaultvalue",
+    "label": "Default Value",
+    "description": "Default Value for the field."
+  },
+  "placeholder": {
+    "sling:resourceType": "wcm/dialogs/components/textfield",
+    "name": "placeholder",
+    "label": "Placeholder",
+    "description": "Component placeholder"
+  }
+}

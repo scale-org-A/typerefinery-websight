@@ -1,0 +1,40 @@
+<!--/*
+    Copyright (C) 2023 Typerefinery.io
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+        http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+*/-->
+<sly data-sly-use.model="ai.typerefinery.websight.models.components.layout.AccordionItem">
+  <div id="${model.id}" component="${model.componentName}" class="accordion-item ${model.variantClassNames}"
+    data-sly-set.parentid="#${resource.parent.id}"
+    data-sly-set.expand="${wcmmode.isEdit || model.showopen}">
+    <!-- wcmmode.isEdit ${wcmmode.isEdit}-->
+    <!-- model.showopen ${model.showopen}-->
+    <!-- expand ${expand}-->
+    <h2 class="accordion-header">
+      <button class="accordion-button ${expand ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#${model.id}_content" aria-expanded="${expand ? 'true' : 'false'}" aria-controls="${model.id}_content">
+        ${model.title}
+      </button>
+    </h2>
+    <!-- expand ${expand}-->
+    <div id="${model.id}_content" class="accordion-collapse collapse ${expand ? 'show' : ''}" data-bs-parent="${model.alwaysopen ? '' : parentid }">
+      <div class="accordion-body">
+        <sly data-sly-include="${'parsys.html' @ prependPath='/apps/typerefinery/components/parsys'}"></sly>
+        </sly>
+        <sly data-sly-use.lib="/libs/wcm/foundation/components/commons/templates.html"
+          data-sly-call="${lib.placeholder @ classes=model.componentClassNames}">
+        </sly>
+
+        <sly data-sly-use.lib="/apps/typerefinery/components/structure/templates/component-info.html"
+          data-sly-set.componentPlaceholderTitle="${[model.componentTitle, ' - (', model.title, ' - ', model.id, ')'] @ join=''}"
+          data-sly-call="${lib.placeholder @ title=componentPlaceholderTitle}"></sly>
+      </div>
+    </div>
+  </div>
+</sly>

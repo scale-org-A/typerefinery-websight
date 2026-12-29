@@ -1,0 +1,155 @@
+{
+  "sling:resourceType": "wcm/dialogs/dialog",
+  "tabs": {
+    "sling:resourceType": "wcm/dialogs/components/tabs",
+    "configTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Config",
+      "title": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Title",
+        "name": "title"
+      },
+      "labelButtonOk": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Label Button OK ",
+        "name": "labelButtonOk"
+      },
+      "labelButtonCancel": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Label Button Cancel",
+        "name": "labelButtonCancel"
+      },
+      "labelClose": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Close Button Label",
+        "name": "labelClose"
+      },
+      "labelStatusLoading": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Status Loading Label",
+        "name": "labelStatusLoading"
+      },
+      "labelStatusSubmitting": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Status Submitting Label",
+        "name": "labelStatusSubmitting"
+      },
+      "labelStatusSubmitted": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Status Submitted Label",
+        "name": "labelStatusSubmitted"
+      },
+      "labelStatusError": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Status Error Label",
+        "name": "labelError"
+      },
+      "labelMaximize": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Maximize Button Label",
+        "name": "labelMaximize"
+      },
+      "labelMinimize": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Minimize Button Label",
+        "name": "labelMinimize"
+      }
+    },
+    "eventTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Events",
+      "warning": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/dialog/tabs/event/warning"
+      },
+      "info": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/dialog/tabs/event/info"
+      },
+      "event": {
+        "sling:resourceType": "wcm/dialogs/components/multifield",
+        "ws:disallowedContext": ["edit:panel"],
+        "name": "_events_",
+        "description": "Pick generic event or specify custom event to which component action will be mapped.",
+        "label": "Events",
+        "topic": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/topic"
+        },
+        "type": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/type"
+        },
+        "eventAction": {
+          "sling:resourceType": "typerefinery/components/dialog/eventactions",
+          "name": "action",
+          "label": "Component Action",
+          "description": "Which component action to map to event."
+        },
+        "eventName": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventName"
+        },
+        "eventNameCustom": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventNameCustom"
+        },
+        "eventConfig": {
+          "sling:resourceType": "wcm/dialogs/components/include",
+          "path": "/apps/typerefinery/components/dialog/tabs/event/event/eventConfig"
+        }
+      }
+    },
+    "styleTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Style",
+      "id": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/dialog/tabs/style/id"
+      },
+      "classes": {
+        "sling:resourceType": "wcm/dialogs/components/include",
+        "path": "/apps/typerefinery/components/dialog/tabs/style/classes"
+      },
+      "backdropIsStatic": {
+        "sling:resourceType": "wcm/dialogs/components/toggle",
+        "name": "backdropIsStatic",
+        "label": "Backdrop is Static"
+      },
+      "keyboardIsEnabled": {
+        "sling:resourceType": "wcm/dialogs/components/toggle",
+        "label": "Keyboard is Enabled",
+        "name": "keyboardIsEnabled"
+      },
+      "hideFooter": {
+        "sling:resourceType": "wcm/dialogs/components/toggle",
+        "label": "Hide Footer",
+        "name": "hideFooter"
+      }
+    },
+    "variantTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Variant",
+      "variant": {
+        "sling:resourceType": "wcm/dialogs/components/select",
+        "name": "variant",
+        "label": "Variant",
+        "default": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "Default",
+          "selected": true,
+          "value": ""
+        }
+      }
+    },
+    "backgroundTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/background"
+    },
+    "ariaTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/aria"
+    }
+  }
+}

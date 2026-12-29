@@ -1,0 +1,18 @@
+{
+  "title": "Client Libs - Forms - Input",
+  "jcr:primaryType": "sling:Folder",
+  "sling:resourceType": "io/typerefinery/websight/clientlibs",
+  "categories": ["ai.typerefinery.websight.components","ai.typerefinery.websight.components.forms.input"],  
+  "prepend": [],
+  "append": [],
+  "css": [
+    "style.css"
+  ],  
+  "js": [
+    "/apps/typerefinery/clientlibs/vendor/inputmask/inputmask.min.js",
+    "functions.js",
+    "type-rating.js",
+    "type-datetime.js",
+    "behaviour.js"
+  ] 
+}

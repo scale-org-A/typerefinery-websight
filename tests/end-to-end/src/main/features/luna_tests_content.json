@@ -1,0 +1,5 @@
+{
+  "content-packages:ARTIFACTS|true": [
+    "ai.typerefinery.websight:typerefinery-tests-content:zip:${project.version}"
+  ]
+}

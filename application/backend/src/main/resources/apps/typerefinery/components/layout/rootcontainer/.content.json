@@ -1,0 +1,18 @@
+{
+  "isContainer": true,
+  "isLayout": true,
+  "group": ".hidden",
+  "allowedComponents": [
+    "Typerefinery - Content",
+    "Typerefinery - Details",
+    "Typerefinery - Forms",
+    "Typerefinery - Graphs",
+    "Typerefinery - Layout",
+    "Typerefinery - List",
+    "Typerefinery - Widgets",
+    "Typerefinery - Widgets - Security"
+  ],
+  "sling:resourceType": "ws:Component",
+  "description": "Use for most outer, editable root",
+  "title": "Body"
+}

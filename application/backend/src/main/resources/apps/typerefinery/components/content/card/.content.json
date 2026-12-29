@@ -1,0 +1,8 @@
+{
+  "isContainer": true,
+  "group": "Typerefinery - Content",
+  "sling:resourceType": "ws:Component",
+  "description": "Card Component",
+  "title": "Card",
+  "sling:resourceSuperType": "typerefinery/components/content/card/carditem"
+}

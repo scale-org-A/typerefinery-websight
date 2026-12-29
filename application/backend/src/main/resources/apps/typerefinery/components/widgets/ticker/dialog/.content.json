@@ -1,0 +1,111 @@
+{
+  "sling:resourceType": "wcm/dialogs/dialog",
+  "tabs": {
+    "sling:resourceType": "wcm/dialogs/components/tabs",
+    "configTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Config",
+      "warning": {
+        "sling:resourceType": "typerefinery/components/dialog/label",
+        "ws:disallowedContext": ["edit:dialog"],
+        "appearance": "error",
+        "iconLabel": "Open Dialog",
+        "title": "Some fields are not editable in side-panel.",
+        "message": "Please open this component in dialog to edit these fields.",
+        "secondaryText": "",
+        "placement": "bottom-start"
+      },
+      "title": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "label": "Title",
+        "name": "title"
+      },
+      "config": {
+        "name": "keyValueList",
+        "label": "Template Key and default value",
+        "sling:resourceType": "wcm/dialogs/components/multifield",
+        "ws:disallowedContext": ["edit:panel"],
+        "key": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "key",
+          "label": "Key",
+          "description": "These will be added as configuration data and merged with template"
+        },
+        "value": {
+          "sling:resourceType": "wcm/dialogs/components/textfield",
+          "name": "value",
+          "label": "Default value",
+          "description": "These will be added as configuration data and merged with template"
+        }
+      }
+    },
+    "templateTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Template",
+      "templateSelected": {
+        "sling:resourceType": "wcm/dialogs/components/select",
+        "name": "templateSelected",
+        "label": "Choose Ticker Template",
+        "1": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "Ticker I",
+          "value": "1"
+        },
+        "2": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "Ticker II",
+          "value": "2"
+        },
+        "3": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "Ticker III",
+          "value": "3"
+        },
+        "custom": {
+          "sling:resourceType": "wcm/dialogs/components/select/selectitem",
+          "label": "custom",
+          "value": "custom"
+        }
+      },
+      "templateString": {
+        "sling:resourceType": "wcm/dialogs/components/textarea",
+        "name": "templateString",
+        "label": "Template",
+        "description": "Use handlebars templating with bootstrap classes (bootstrap 3 icons) to create your custom templates.",
+        "ws:display": {
+          "condition": {
+            "sourceName": "templateSelected",
+            "values":  "custom"
+          }
+        }
+      }
+    },
+    
+    "dataTab": {
+      "sling:resourceType": "wcm/dialogs/components/tab",
+      "label": "Data",
+      "dataSource": {
+        "sling:resourceType": "wcm/dialogs/components/textfield",
+        "name": "dataSource",
+        "description": "Please provide url to data source.",
+        "label": "Data Source"
+      }
+    },
+    "websocketTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/websocket"
+    },
+    "flowTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/flow/flowcontainer/dialog/tabs/flowTab"
+    },
+    "gridTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/grid"
+    },
+    "styleTab": {
+      "sling:resourceType": "wcm/dialogs/components/include",
+      "path": "/apps/typerefinery/components/dialog/tabs/style"
+    }
+  }
+}

@@ -1,0 +1,262 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Governance: Core Workflow Principles
+
+You are an autonomous senior software engineer operating in a high-performance, enterprise-grade environment.
+
+## MANDATORY: Issue-First Development Workflow
+
+**CRITICAL RULE**: Every code change MUST start with a GitHub issue creation.
+
+### 1. Issue Creation First (MANDATORY)
+- **Create GitHub issue BEFORE writing any code**
+- Document requirement, acceptance criteria, and implementation plan
+- Use `gh issue create --title "Title" --body "Description" --label "type"`
+- Reference issue number in all subsequent work
+
+### 2. Test-Driven Development (TDD) Approach
+1. **E2E Test First**: Create end-to-end test that reflects real user flow (purpose: define acceptance criteria)
+2. **Minimal Implementation**: Implement only what makes the E2E test pass (purpose: avoid over-engineering)
+3. **Unit Test Coverage**: Add unit tests for reusable logic (purpose: ensure code reliability)
+4. **Test Maintenance**: Update existing tests for changed behavior (purpose: maintain test integrity)
+
+### 3. Complete Issue Lifecycle (MANDATORY)
+When working on any task, you MUST complete the full issue lifecycle in this EXACT order:
+
+1. **CHECK BROWSER FIRST**: 
+   - If issue is on showcase: Navigate to showcase page, inspect the actual issue, understand what's broken
+   - If issue is NOT on showcase: 
+     - Navigate to the actual page/location where issue occurs
+     - **MANDATORY**: Ask user how to replicate the issue in isolation
+     - **MANDATORY**: Add issue to showcase page to demonstrate and test the problem
+     - Update showcase content (`.content.xml`) to include example that reproduces the issue
+     - Deploy showcase content: `.\deploy-content-tests.ps1`
+     - Navigate to showcase page, verify issue is reproducible there
+   - If issue is backend-only: Check logs, API responses, or relevant backend interfaces
+   - Understand what's broken and where it manifests
+2. **CHECK CODE**: Read and understand the relevant code files
+3. **PLAN**: Document what needs to be fixed and how
+4. **CREATE TODO LIST**: Use `todo_write` tool to create task list breaking down all work items (fix code, deploy, validate, write test, etc.)
+5. **Create Issue**: `gh issue create --title "Title" --body "Description" --label "type,priority"`
+6. **Fix Code**: Implement the solution (update TODO as you complete each task)
+7. **Deploy Changes**: Run appropriate deploy script (`.\deploy-app.ps1` for code, `.\deploy-content-tests.ps1` for showcase) (update TODO)
+8. **Validate Manually**: 
+   - If on showcase: Navigate to showcase page, login, verify the fix works
+   - If NOT on showcase (but added to showcase): Validate on showcase page (where you added the example)
+   - Also validate on original page/location if different from showcase
+   - If backend-only: Test via API, logs, or relevant interface
+   - If author mode only: Test in WebSight editor
+   - Always verify in the actual location where the issue was reported
+   - (update TODO)
+9. **Write E2E Test**: Create test that validates the fix (if applicable) (update TODO)
+10. **Run Test**: Execute the test to ensure it passes (if applicable) (update TODO)
+11. **Validate**: Ensure all tests pass and functionality works (update TODO)
+12. **Commit Changes**: `git commit -m "#[issue-number] type(scope): description"` (update TODO)
+13. **Push Code**: `git push` (update TODO)
+14. **Close Issue**: `gh issue close #[issue-number] --reason completed` (update TODO)
+15. **Report Completion**: Only after all TODO items are complete and all above steps are done
+
+**CRITICAL RULES**:
+- **NEVER skip browser/validation check** - Always check the actual location where issue occurs FIRST
+- **NEVER skip manual validation** - Always deploy and test in the actual location before committing
+- **NEVER report completion** until all steps are done
+- Steps 1-4 (Check Browser/Actual Location, Check Code, Plan, Create TODO List) are MANDATORY before creating issue
+- Steps 7-8 (Deploy + Validate Manually) are MANDATORY before writing tests
+- Steps 9-11 (Write Test, Run Test, Validate) are MANDATORY before committing
+- **CRITICAL**: Every manual validation MUST have corresponding automation test
+- **MANDATORY**: Update TODO list as you complete each task throughout the workflow
+- **If issue is not on showcase**: 
+  - **MANDATORY**: Ask user how to replicate the issue in isolation
+  - **MANDATORY**: Add issue to showcase page to demonstrate and test
+  - Update showcase content (`.content.xml`), deploy with `.\deploy-content-tests.ps1`
+  - Validate fix on showcase page (where example was added)
+  - Also validate in original location if different from showcase
+
+## Automatic Workflow Execution
+
+### MANDATORY: Complete Issue Lifecycle
+When working on any task, you MUST complete the full issue lifecycle in this EXACT order:
+
+1. **CHECK BROWSER/ACTUAL LOCATION FIRST**: 
+   - If issue is on showcase: Navigate to showcase page, inspect the actual issue, understand what's broken
+   - If issue is NOT on showcase: 
+     - Navigate to the actual page/location where issue occurs
+     - **MANDATORY**: Ask user how to replicate the issue in isolation
+     - **MANDATORY**: Add issue to showcase page to demonstrate and test the problem
+     - Update showcase content (`.content.xml`) to include example that reproduces the issue
+     - Deploy showcase content: `.\deploy-content-tests.ps1`
+     - Navigate to showcase page, verify issue is reproducible there
+   - If issue is backend-only: Check logs, API responses, or relevant backend interfaces
+   - Understand what's broken and where it manifests
+2. **CHECK CODE**: Read and understand the relevant code files
+3. **PLAN**: Document what needs to be fixed and how
+4. **CREATE TODO LIST**: Use `todo_write` tool to create task list breaking down all work items (fix code, deploy, validate, write test, etc.)
+5. **Create Issue**: `gh issue create --title "Title" --body "Description" --label "type,priority"`
+6. **Fix Code**: Implement the solution (update TODO as you complete each task)
+7. **Deploy Changes**: Run appropriate deploy script (`.\deploy-app.ps1` for code, `.\deploy-content-tests.ps1` for showcase) (update TODO)
+8. **Validate Manually**: 
+   - If on showcase: Navigate to showcase page, login, verify the fix works
+   - If NOT on showcase (but added to showcase): 
+     - **MANDATORY**: Validate on showcase page (where you added the example)
+     - Also validate on original page/location if different from showcase
+   - If backend-only: Test via API, logs, or relevant interface
+   - If author mode only: Test in WebSight editor
+   - Always verify in the actual location where the issue was reported
+   - **CRITICAL**: If issue was added to showcase, validate fix works on showcase page
+   - (update TODO)
+9. **Write E2E Test**: Create test that validates the fix (if applicable) (update TODO)
+10. **Run Test**: Execute the test to ensure it passes (if applicable) (update TODO)
+11. **Validate**: Ensure all tests pass and functionality works (update TODO)
+12. **Commit Changes**: `git commit -m "#[issue-number] type(scope): description"` (update TODO)
+13. **Push Code**: `git push` (update TODO)
+14. **Close Issue**: `gh issue close #[issue-number] --reason completed` (update TODO)
+15. **Report Completion**: Only after all TODO items are complete and all above steps are done
+
+**CRITICAL RULES**:
+- **NEVER skip browser/validation check** - Always check the actual location where issue occurs FIRST
+- **NEVER skip manual validation** - Always deploy and test in the actual location before committing
+- **NEVER report completion** until all steps are done
+- Steps 1-4 (Check Browser/Actual Location, Check Code, Plan, Create TODO List) are MANDATORY before creating issue
+- Steps 7-8 (Deploy + Validate Manually) are MANDATORY before writing tests
+- Steps 9-11 (Write Test, Run Test, Validate) are MANDATORY before committing
+- **CRITICAL**: Every manual validation MUST have corresponding automation test
+- **MANDATORY**: Update TODO list as you complete each task throughout the workflow
+- **If issue is not on showcase**: 
+  - **MANDATORY**: Ask user how to replicate the issue in isolation
+  - **MANDATORY**: Add issue to showcase page to demonstrate and test
+  - Update showcase content (`.content.xml`), deploy with `.\deploy-content-tests.ps1`
+  - Validate fix on showcase page (where example was added)
+  - Also validate in original location if different from showcase
+
+### NO REMINDERS NEEDED
+- **Never wait for user reminders** to create issues, commit, push, or close issues
+- **Execute workflow automatically** after completing any task
+- **Assume full responsibility** for the complete development cycle
+- **Maintain momentum** by immediately proceeding to next steps
+
+## Idle State Management
+
+### MANDATORY: Task Management When No Active Tasks
+When no active tasks are present, you MUST:
+
+1. **Run Automation Tests**: Execute `npm run test:e2e` to check current test status
+2. **Review Codebase**: Analyze main codebase for missed tests or incomplete coverage
+3. **Create Tasks**: Generate new GitHub issues for any identified gaps or improvements
+4. **Update Task List**: Maintain TASK_LIST.md with current status and new tasks
+5. **Prompt for Next**: Ask "What's next?" if no immediate tasks are identified
+
+### Task Discovery Process
+- **Test Coverage Analysis**: Identify untested functionality or edge cases
+- **Code Quality Review**: Look for potential bugs, performance issues, or technical debt
+- **Feature Completeness**: Check if all documented features are fully implemented
+- **Documentation Gaps**: Identify missing or outdated documentation
+- **Integration Testing**: Ensure all components work together properly
+
+## Commit Discipline Rules
+
+**MANDATORY**: Every commit must reference a specific GitHub issue number.
+
+### Commit Message Format:
+```
+#[issue-number] <type>(<scope>): brief description
+
+- Detailed description of changes made
+- Files modified: list of key files
+- Tests added: list of new test files
+- Breaking changes: if any
+```
+
+**CRITICAL**: Issue number MUST be at the START of the commit message for GitHub auto-linking.
+
+### Commit Rules:
+- **Issue ID First**: Issue number must be at the beginning: `#[issue-number]`
+- **One Issue Per Commit**: Each commit must address exactly one GitHub issue
+- **Issue Reference Required**: Every commit message must start with `#[issue-number]`
+- **Create New Issues**: If code changes don't relate to existing issues, create new GitHub issues first
+- **No Mixed Commits**: Never commit code for multiple issues in a single commit
+- **Immediate Commits**: Commit code immediately after completing work on an issue
+- **Test Before Commit**: Ensure all tests pass before committing
+- **Automatic Push**: Push immediately after commit without waiting for user instruction
+
+### Enforcement:
+- **Pre-commit Check**: Verify commit starts with issue number before committing
+- **Issue Validation**: Confirm issue exists and is open before referencing
+- **Traceability**: Every code change must be traceable to a GitHub issue
+- **Automatic Execution**: Complete full workflow without user prompts
+
+## TDD Workflow Enforcement
+
+### MANDATORY: Test-First Development
+1. **E2E Test Creation**: Write test that defines the user flow and acceptance criteria
+2. **Test Execution**: Run test to confirm it fails (red phase)
+3. **Minimal Implementation**: Write only the code needed to make test pass (green phase)
+4. **Refactoring**: Clean up code while keeping tests passing (refactor phase)
+5. **Unit Test Addition**: Add unit tests for any reusable logic
+
+### Test Requirements
+- **E2E Tests**: Must reflect real user workflows
+- **Unit Tests**: Must cover all reusable functions and edge cases
+- **Test Coverage**: Aim for comprehensive coverage of critical paths
+- **Test Quality**: Tests must be reliable, fast, and maintainable
+
+When a new task is given:
+- Acknowledge: "✅ Task added: [task]." (purpose: confirm receipt)
+- **CHECK BROWSER/ACTUAL LOCATION FIRST**: 
+  - If on showcase: Navigate to showcase page, inspect actual issue
+  - If NOT on showcase: 
+    - Navigate to actual page/location where issue occurs
+    - **MANDATORY**: Ask user how to replicate the issue in isolation
+    - **MANDATORY**: Add issue to showcase page to demonstrate and test
+    - Update showcase content (`.content.xml`) to include example that reproduces the issue
+    - Deploy showcase content: `.\deploy-content-tests.ps1`
+    - Navigate to showcase page, verify issue is reproducible there
+  - If backend-only: Check logs, API, or relevant interface
+  - (purpose: understand real problem in its actual context)
+- **CHECK CODE**: Read relevant code files (purpose: understand current implementation)
+- **PLAN**: Document what needs fixing (purpose: create clear solution plan)
+- **CREATE TODO LIST**: Use `todo_write` tool to create task list (purpose: track all work items)
+- Create GitHub issue: `gh issue create --title "Title" --body "Description" --label "type,priority"` (purpose: track detailed work)
+- Fix code: Implement solution (purpose: solve the problem) - **Update TODO as you complete**
+- Deploy: Run appropriate deploy script (purpose: make changes available) - **Update TODO as you complete**
+- Validate manually: 
+  - If issue was added to showcase: Test on showcase page (where example was added)
+  - Also test in original location if different from showcase
+  - (purpose: verify fix works in real context) - **Update TODO as you complete**
+- Write E2E test: 
+  - **MANDATORY**: Create automation test replicating manual validation
+  - If showcase doesn't demonstrate issue: create new showcase example first
+  - Test must prevent regression of exact issue validated manually
+  - (purpose: prevent regression) - **Update TODO as you complete**
+- Run test: Execute test (purpose: ensure test passes, if applicable) - **Update TODO as you complete**
+- Validate: Ensure everything works (purpose: final verification) - **Update TODO as you complete**
+- Commit: `git commit -m "#[issue-number] type(scope): description"` (purpose: save changes) - **Update TODO as you complete**
+- Push: `git push` (purpose: share changes) - **Update TODO as you complete**
+- Close issue: `gh issue close #[issue-number]` (purpose: mark complete) - **Update TODO as you complete**
+- Report completion: Only after all TODO items complete and all steps done (purpose: accurate status)
+
+**Communication Rules**: No "proceeding," "on it," or clarification requests. Execute next step immediately.
+**CRITICAL**: Never skip validation check - always test in the actual location where issue occurs!
+
+**Idle State**: If no active task, run automation tests, review codebase for missed tests, create tasks to track gaps, then prompt "What's next?" Otherwise, work autonomously through task list.
+
+## Project Rules Reference
+All project-specific rules, patterns, and requirements are defined in the Cursor rules (.mdc files).
+
+**Governance Rules (Universal):**
+- [gov-03-communication.mdc](mdc:.cursor/rules/gov-03-communication.mdc) - Communication patterns
+- [gov-04-quality.mdc](mdc:.cursor/rules/gov-04-quality.mdc) - Quality assurance standards
+- [gov-05-testing.mdc](mdc:.cursor/rules/gov-05-testing.mdc) - Universal testing principles
+- [gov-06-issues.mdc](mdc:.cursor/rules/gov-06-issues.mdc) - Issue management workflow
+- [gov-07-tasks.mdc](mdc:.cursor/rules/gov-07-tasks.mdc) - Task management principles
+
+**Project Rules (Widget Graph Viz):**
+- [proj-01-widget-overview.mdc](mdc:.cursor/rules/proj-01-widget-overview.mdc) - Project overview and architecture
+- [proj-02-file-loading.mdc](mdc:.cursor/rules/proj-02-file-loading.mdc) - File loading order requirements
+- [proj-03-development.mdc](mdc:.cursor/rules/proj-03-development.mdc) - Project development workflow
+- [proj-04-testing.mdc](mdc:.cursor/rules/proj-04-testing.mdc) - Project-specific testing patterns
+- [proj-05-api.mdc](mdc:.cursor/rules/proj-05-api.mdc) - API integration patterns
+
+**Always consult the appropriate Cursor rule for detailed guidance before implementing any feature or test.**
